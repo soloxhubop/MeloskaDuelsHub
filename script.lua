@@ -22,7 +22,7 @@ loopKiller.Name = "BS_LoopKiller"
 loopKiller.Parent = CoreGui
 
 local tag = Instance.new("StringValue")
-tag.Name = "BS_DUEL_USER"
+tag.Name = "Meloska_DUEL_USER"
 tag.Value = "using bs duel"
 tag.Parent = LocalPlayer
 
@@ -74,7 +74,7 @@ AddOutline(TitleBox)
 local TitleLabel = Instance.new("TextLabel", TitleBox)
 TitleLabel.Size = UDim2.new(1, 0, 1, 0)
 TitleLabel.BackgroundTransparency = 1
-TitleLabel.Text = "BS V2 DUEL"
+TitleLabel.Text = "MELOSKA DUEL"
 TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 TitleLabel.Font = Enum.Font.GothamBold
 TitleLabel.TextSize = 13
@@ -123,10 +123,7 @@ local DEFAULT_POSITIONS = {
     Float     = UDim2.new(0.5, 10,   1, -155),
     AutoLeft  = UDim2.new(0.5, -230, 1, -155),
     AutoRight = UDim2.new(0.5, -110, 1, -155),
-    Tp        = UDim2.new(0.5, 130,  1, -155),
     Save      = UDim2.new(0,   8,    0, 8),
-    ResetTp   = UDim2.new(0,   96,   0, 8),
-    TpAuto    = UDim2.new(0,   192,  0, 8),
     Lag       = UDim2.new(0.5, 10,   1, -205),
     MenuBtn   = UDim2.new(0.5, -55,  1, -205),
 }
@@ -142,11 +139,6 @@ local R_POS_1      = Vector3.new(-476.16, -6.52, 25.62)
 local R_POS_END    = Vector3.new(-483.04, -5.09, 23.14)
 local R_POS_RETURN = Vector3.new(-476, -8, 99)
 local R_POS_FINAL  = Vector3.new(-488, -6, 102)
-
-local TP_LEFT_1  = Vector3.new(-474, -8, 95)
-local TP_LEFT_2  = Vector3.new(-483, -6, 98)
-local TP_RIGHT_1 = Vector3.new(-473, -8, 25)
-local TP_RIGHT_2 = Vector3.new(-483, -6, 21)
 
 local Connections = {}
 local allButtons = {}
@@ -247,20 +239,7 @@ local function startAntiRagdoll()
                     root.Velocity = Vector3.new(0, 0, 0)
                     root.RotVelocity = Vector3.new(0, 0, 0)
                 end
-                if tpAutoEnabled and tpSide then
-                    task.spawn(function()
-                        local c = LocalPlayer.Character
-                        local r = c and c:FindFirstChild("HumanoidRootPart")
-                        if not r then return end
-                        if tpSide == "LEFT" then
-                            r.CFrame = CFrame.new(TP_LEFT_1); task.wait(0.03); r.CFrame = CFrame.new(TP_LEFT_2)
-                        elseif tpSide == "RIGHT" then
-                            r.CFrame = CFrame.new(TP_RIGHT_1); task.wait(0.03); r.CFrame = CFrame.new(TP_RIGHT_2)
-                        end
-                    end)
-                end
-            end
-        end
+            
         for _, obj in ipairs(char:GetDescendants()) do
             if obj:IsA("Motor6D") and obj.Enabled == false then obj.Enabled = true end
         end
@@ -563,10 +542,10 @@ end
 
 Players.PlayerAdded:Connect(function(p)
     p.ChildAdded:Connect(function(child)
-        if child.Name == "BS_DUEL_USER" then addTagToPlayer(p) end
+        if child.Name == "Meloska_DUEL_USER" then addTagToPlayer(p) end
     end)
     p.ChildRemoved:Connect(function(child)
-        if child.Name == "BS_DUEL_USER" then
+        if child.Name == "Meloska_DUEL_USER" then
             if trackedTags[p] then trackedTags[p]:Destroy(); trackedTags[p] = nil end
         end
     end)
@@ -574,10 +553,10 @@ end)
 for _, p in ipairs(Players:GetPlayers()) do
     if p ~= LocalPlayer then
         p.ChildAdded:Connect(function(child)
-            if child.Name == "BS_DUEL_USER" then addTagToPlayer(p) end
+            if child.Name == "Meloska_DUEL_USER" then addTagToPlayer(p) end
         end)
         p.ChildRemoved:Connect(function(child)
-            if child.Name == "BS_DUEL_USER" then
+            if child.Name == "Meloska_DUEL_USER" then
                 if trackedTags[p] then trackedTags[p]:Destroy(); trackedTags[p] = nil end
             end
         end)
@@ -747,116 +726,16 @@ local FloatHUD, setFloatState = MakeHUDButton("Float", "FLOAT", function(on)
     SETTINGS.FLOAT = on
     if not on and floatPart then floatPart:Destroy(); floatPart = nil end
 end)
-local AutoLeftHUD, setAutoLeftState = MakeHUDButton("AutoLeft", "â—€ AUTO LEFT", function(on)
+local AutoLeftHUD, setAutoLeftState = MakeHUDButton("AutoLeft", ">AUTO LEFT", function(on)
     SETTINGS.AUTOLEFT = on
     if on then SETTINGS.AUTORIGHT = false; RightPhase, RightStartPos = 1, nil end
     LeftPhase = 1; LeftStartPos = nil
 end)
-local AutoRightHUD, setAutoRightState = MakeHUDButton("AutoRight", "AUTO RIGHT â–¶", function(on)
+local AutoRightHUD, setAutoRightState = MakeHUDButton("AutoRight", "AUTO RIGHT<", function(on)
     SETTINGS.AUTORIGHT = on
     if on then SETTINGS.AUTOLEFT = false; LeftPhase, LeftStartPos = 1, nil end
     RightPhase = 1; RightStartPos = nil
 end)
-
--- [[ TP BUTTON ]] --
-local TpHUD = Instance.new("TextButton", HUDScreen)
-TpHUD.Size = UDim2.new(0, 110, 0, 38)
-TpHUD.Position = resolvePosition("Tp")
-TpHUD.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
-TpHUD.BorderSizePixel = 0
-TpHUD.Font = Enum.Font.GothamBold
-TpHUD.TextSize = 11
-TpHUD.AutoButtonColor = false
-TpHUD.ZIndex = 5
-Instance.new("UICorner", TpHUD).CornerRadius = UDim.new(0, 8)
-AddOutline(TpHUD)
-allButtons["Tp"] = TpHUD
-
-local function updateTpButton()
-    if tpSide == "LEFT" then
-        TpHUD.Text = "TP LEFT\nâ–º CLICK"
-        TpHUD.TextColor3 = Color3.fromRGB(255, 255, 255)
-        TpHUD.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
-    elseif tpSide == "RIGHT" then
-        TpHUD.Text = "TP RIGHT\nâ–º CLICK"
-        TpHUD.TextColor3 = Color3.fromRGB(255, 255, 255)
-        TpHUD.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
-    else
-        TpHUD.Text = "TP\nNOT SET"
-        TpHUD.TextColor3 = Color3.fromRGB(160, 160, 160)
-        TpHUD.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
-    end
-end
-
-MakeDraggable(TpHUD, function()
-    if not tpSide then return end
-    local char = LocalPlayer.Character
-    local hrp = char and char:FindFirstChild("HumanoidRootPart")
-    if not hrp then return end
-    task.spawn(function()
-        if tpSide == "LEFT" then
-            hrp.CFrame = CFrame.new(TP_LEFT_1); task.wait(0.12); hrp.CFrame = CFrame.new(TP_LEFT_2)
-        elseif tpSide == "RIGHT" then
-            hrp.CFrame = CFrame.new(TP_RIGHT_1); task.wait(0.12); hrp.CFrame = CFrame.new(TP_RIGHT_2)
-        end
-    end)
-end)
-
--- [[ TP PICKER ]] --
-local function showTpPicker()
-    if CoreGui:FindFirstChild("BS_TpPicker") then CoreGui.BS_TpPicker:Destroy() end
-    local pickerGui = Instance.new("ScreenGui", CoreGui)
-    pickerGui.Name = "BS_TpPicker"
-    pickerGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-    local bg = Instance.new("Frame", pickerGui)
-    bg.Size = UDim2.new(0, 240, 0, 110)
-    bg.Position = UDim2.new(0.5, -120, 0.5, -55)
-    bg.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
-    bg.BorderSizePixel = 0
-    bg.ZIndex = 5
-    Instance.new("UICorner", bg).CornerRadius = UDim.new(0, 8)
-    AddOutline(bg)
-    local title = Instance.new("TextLabel", bg)
-    title.Size = UDim2.new(1, 0, 0, 30)
-    title.Text = "PICK TP SIDE"
-    title.TextColor3 = Color3.fromRGB(255, 255, 255)
-    title.Font = Enum.Font.GothamBold
-    title.TextSize = 13
-    title.BackgroundTransparency = 1
-    title.ZIndex = 6
-    local function makePickBtn(text, xOffset, side)
-        local btn = Instance.new("TextButton", bg)
-        btn.Size = UDim2.new(0, 100, 0, 38)
-        btn.Position = UDim2.new(0, xOffset, 0, 38)
-        btn.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
-        btn.BorderSizePixel = 0
-        btn.Text = text
-        btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-        btn.Font = Enum.Font.GothamBold
-        btn.TextSize = 12
-        btn.AutoButtonColor = false
-        btn.ZIndex = 6
-        Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
-        AddOutline(btn)
-        btn.MouseButton1Click:Connect(function()
-            tpSide = side; updateTpButton(); saveConfig(); pickerGui:Destroy()
-        end)
-    end
-    makePickBtn("â—€ TP LEFT", 10, "LEFT")
-    makePickBtn("TP RIGHT â–¶", 130, "RIGHT")
-    local skipBtn = Instance.new("TextButton", bg)
-    skipBtn.Size = UDim2.new(1, -20, 0, 20)
-    skipBtn.Position = UDim2.new(0, 10, 0, 84)
-    skipBtn.BackgroundTransparency = 1
-    skipBtn.BorderSizePixel = 0
-    skipBtn.Text = "skip"
-    skipBtn.TextColor3 = Color3.fromRGB(120, 120, 120)
-    skipBtn.Font = Enum.Font.Gotham
-    skipBtn.TextSize = 10
-    skipBtn.AutoButtonColor = false
-    skipBtn.ZIndex = 6
-    skipBtn.MouseButton1Click:Connect(function() pickerGui:Destroy() end)
-end
 
 -- [[ SAVE BUTTON ]] --
 local SaveBtn = Instance.new("TextButton", HUDScreen)
@@ -864,7 +743,7 @@ SaveBtn.Size = UDim2.new(0, 80, 0, 28)
 SaveBtn.Position = resolvePosition("Save")
 SaveBtn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
 SaveBtn.BorderSizePixel = 0
-SaveBtn.Text = "ðŸ’¾ SAVE"
+SaveBtn.Text = "SAVE"
 SaveBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
 SaveBtn.Font = Enum.Font.GothamBold
 SaveBtn.TextSize = 11
@@ -875,52 +754,14 @@ AddOutline(SaveBtn)
 allButtons["Save"] = SaveBtn
 MakeDraggable(SaveBtn, function()
     saveConfig()
-    SaveBtn.Text = "âœ” SAVED"
+    SaveBtn.Text = "☑️SAVED"
     SaveBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
     task.delay(1.5, function()
-        SaveBtn.Text = "ðŸ’¾ SAVE"
+        SaveBtn.Text = "SAVE"
         SaveBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
     end)
 end)
 
--- [[ RESET TP BUTTON ]] --
-local ResetTpBtn = Instance.new("TextButton", HUDScreen)
-ResetTpBtn.Size = UDim2.new(0, 88, 0, 28)
-ResetTpBtn.Position = resolvePosition("ResetTp")
-ResetTpBtn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
-ResetTpBtn.BorderSizePixel = 0
-ResetTpBtn.Text = "ðŸ”„ TP SIDE"
-ResetTpBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
-ResetTpBtn.Font = Enum.Font.GothamBold
-ResetTpBtn.TextSize = 11
-ResetTpBtn.AutoButtonColor = false
-ResetTpBtn.ZIndex = 5
-Instance.new("UICorner", ResetTpBtn).CornerRadius = UDim.new(0, 8)
-AddOutline(ResetTpBtn)
-allButtons["ResetTp"] = ResetTpBtn
-MakeDraggable(ResetTpBtn, function() showTpPicker() end)
-
--- [[ TP AUTO BUTTON ]] --
-local TpAutoBtn = Instance.new("TextButton", HUDScreen)
-TpAutoBtn.Size = UDim2.new(0, 100, 0, 28)
-TpAutoBtn.Position = resolvePosition("TpAuto")
-TpAutoBtn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
-TpAutoBtn.BorderSizePixel = 0
-TpAutoBtn.Text = "TP AUTO\nOFF"
-TpAutoBtn.TextColor3 = Color3.fromRGB(160, 160, 160)
-TpAutoBtn.Font = Enum.Font.GothamBold
-TpAutoBtn.TextSize = 11
-TpAutoBtn.AutoButtonColor = false
-TpAutoBtn.ZIndex = 5
-Instance.new("UICorner", TpAutoBtn).CornerRadius = UDim.new(0, 8)
-AddOutline(TpAutoBtn)
-allButtons["TpAuto"] = TpAutoBtn
-MakeDraggable(TpAutoBtn, function()
-    tpAutoEnabled = not tpAutoEnabled
-    TpAutoBtn.Text = "TP AUTO\n" .. (tpAutoEnabled and "ON" or "OFF")
-    TpAutoBtn.TextColor3 = tpAutoEnabled and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(160, 160, 160)
-    TpAutoBtn.BackgroundColor3 = tpAutoEnabled and Color3.fromRGB(40, 40, 40) or Color3.fromRGB(15, 15, 15)
-end)
 
 -- [[ LAG/FREEZE BUTTON ]] --
 local lagActive = false
@@ -959,7 +800,7 @@ MenuBtn.Size = UDim2.new(0, 110, 0, 38)
 MenuBtn.Position = resolvePosition("MenuBtn")
 MenuBtn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
 MenuBtn.BorderSizePixel = 0
-MenuBtn.Text = "â˜° MENU"
+MenuBtn.Text = "MENU"
 MenuBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
 MenuBtn.Font = Enum.Font.GothamBold
 MenuBtn.TextSize = 12
@@ -973,7 +814,7 @@ local function buildMenuPanel()
     if menuPanel then menuPanel:Destroy(); menuPanel = nil end
 
     local panelGui = Instance.new("ScreenGui", CoreGui)
-    panelGui.Name = "BS_Menu"
+    panelGui.Name = "Meloska_Menu"
     panelGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
     menuPanel = panelGui
 
@@ -989,7 +830,7 @@ local function buildMenuPanel()
     local panelTitle = Instance.new("TextLabel", panel)
     panelTitle.Size = UDim2.new(1, 0, 0, 32)
     panelTitle.BackgroundTransparency = 1
-    panelTitle.Text = "BS V2 MENU"
+    panelTitle.Text = "Meloska MENU"
     panelTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
     panelTitle.Font = Enum.Font.GothamBold
     panelTitle.TextSize = 13
@@ -1000,7 +841,7 @@ local function buildMenuPanel()
     closeBtn.Position = UDim2.new(1, -32, 0, 2)
     closeBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
     closeBtn.BorderSizePixel = 0
-    closeBtn.Text = "âœ•"
+    closeBtn.Text = "X"
     closeBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
     closeBtn.Font = Enum.Font.GothamBold
     closeBtn.TextSize = 12
@@ -1010,7 +851,7 @@ local function buildMenuPanel()
     closeBtn.MouseButton1Click:Connect(function()
         menuOpen = false
         panelGui:Destroy(); menuPanel = nil
-        MenuBtn.Text = "â˜° MENU"
+        MenuBtn.Text = "MENU"
         MenuBtn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
         MenuBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
     end)
@@ -1108,7 +949,7 @@ local function buildMenuPanel()
     menuSaveBtn.Position = UDim2.new(0, 10, 0, yOff)
     menuSaveBtn.BackgroundColor3 = Color3.fromRGB(22, 22, 22)
     menuSaveBtn.BorderSizePixel = 0
-    menuSaveBtn.Text = "ðŸ’¾ SAVE MENU CONFIG"
+    menuSaveBtn.Text = "SAVE MENU CONFIG"
     menuSaveBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
     menuSaveBtn.Font = Enum.Font.GothamBold
     menuSaveBtn.TextSize = 11
@@ -1118,11 +959,11 @@ local function buildMenuPanel()
     AddOutline(menuSaveBtn)
     menuSaveBtn.MouseButton1Click:Connect(function()
         saveMenuConfig()
-        menuSaveBtn.Text = "âœ” SAVED"
+        menuSaveBtn.Text = "☑️SAVED"
         menuSaveBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
         menuSaveBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
         task.delay(1.5, function()
-            menuSaveBtn.Text = "ðŸ’¾ SAVE MENU CONFIG"
+            menuSaveBtn.Text = "SAVE MENU CONFIG"
             menuSaveBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
             menuSaveBtn.BackgroundColor3 = Color3.fromRGB(22, 22, 22)
         end)
@@ -1135,12 +976,12 @@ end
 MakeDraggable(MenuBtn, function()
     menuOpen = not menuOpen
     if menuOpen then
-        MenuBtn.Text = "â˜° MENU\nOPEN"
+        MenuBtn.Text = "MENU\OPEN"
         MenuBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
         MenuBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
         buildMenuPanel()
     else
-        MenuBtn.Text = "â˜° MENU"
+        MenuBtn.Text = "MENU"
         MenuBtn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
         MenuBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
         if menuPanel then menuPanel:Destroy(); menuPanel = nil end
